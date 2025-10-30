@@ -1,0 +1,272 @@
+E-Commerce Product App
+│
+├── 📱 App.js                          [Main entry point with navigation setup]
+│   ├── NavigationContainer
+│   ├── CartProvider (Context wrapper)
+│   ├── Bottom Tab Navigator
+│   │   ├── Home Tab → ProductStack
+│   │   └── Cart Tab → CartScreen
+│   └── CartBadge component
+│
+├── 📦 package.json                    [Dependencies and scripts]
+│   └── Dependencies:
+│       ├── expo ~50.0.0
+│       ├── react-navigation (native, stack, tabs)
+│       ├── @react-native-async-storage/async-storage
+│       └── @expo/vector-icons
+│
+├── ⚙️ app.json                        [Expo configuration]
+│
+├── 📁 src/
+│   │
+│   ├── 📁 context/
+│   │   └── CartContext.js             [Global cart state management]
+│   │       ├── CartProvider component
+│   │       ├── useCart hook
+│   │       └── Functions:
+│   │           ├── addToCart()
+│   │           ├── removeFromCart()
+│   │           ├── updateQuantity()
+│   │           ├── clearCart()
+│   │           ├── getCartTotal()
+│   │           ├── getCartItemCount()
+│   │           └── isInCart()
+│   │
+│   ├── 📁 hooks/
+│   │   └── useProducts.js             [Product data fetching logic]
+│   │       ├── useProducts hook
+│   │       │   ├── Fetch all products
+│   │       │   ├── Search/filter
+│   │       │   ├── Pagination
+│   │       │   └── Refresh
+│   │       └── useProductDetail hook
+│   │           └── Fetch single product
+│   │
+│   ├── 📁 components/
+│   │   │
+│   │   ├── ProductCard.js             [Product display card]
+│   │   │   ├── Product image
+│   │   │   ├── Title, category, price
+│   │   │   ├── Rating display
+│   │   │   ├── Add to cart button
+│   │   │   └── In-cart indicator
+│   │   │
+│   │   ├── CartItem.js                [Cart item with controls]
+│   │   │   ├── Product image
+│   │   │   ├── Product details
+│   │   │   ├── Quantity controls (+/-)
+│   │   │   ├── Subtotal calculation
+│   │   │   └── Remove button
+│   │   │
+│   │   ├── PriceSummary.js            [Order summary component]
+│   │   │   ├── Subtotal
+│   │   │   ├── Tax (10%)
+│   │   │   ├── Shipping
+│   │   │   └── Total
+│   │   │
+│   │   └── EmptyState.js              [Reusable empty state]
+│   │       ├── Icon
+│   │       ├── Title
+│   │       └── Message
+│   │
+│   └── 📁 screens/
+│       │
+│       ├── ProductListScreen.js       [Product browsing screen]
+│       │   ├── Search bar
+│       │   ├── FlatList of products
+│       │   ├── Pull-to-refresh
+│       │   ├── Loading states
+│       │   ├── Error handling
+│       │   └── Empty states
+│       │
+│       ├── ProductDetailScreen.js     [Product details screen]
+│       │   ├── Large product image
+│       │   ├── Product information
+│       │   ├── Price display
+│       │   ├── Description
+│       │   ├── Rating
+│       │   ├── Add to cart button
+│       │   └── In-cart badge
+│       │
+│       └── CartScreen.js              [Shopping cart screen]
+│           ├── Cart items list
+│           ├── Quantity controls
+│           ├── Price summary
+│           ├── Clear cart button
+│           ├── Checkout button
+│           └── Empty state
+│
+├── 📄 README.md                       [Project documentation]
+├── 📄 FEATURES.md                     [Complete feature list]
+├── 📄 SNACK_SETUP.md                  [Detailed Snack setup guide]
+├── 📄 SNACK_INSTRUCTIONS.txt          [Quick setup reference]
+└── 📄 FILE_STRUCTURE.txt              [This file]
+
+
+═══════════════════════════════════════════════════════════════
+DATA FLOW DIAGRAM
+═══════════════════════════════════════════════════════════════
+
+┌─────────────────┐
+│  FakeStore API  │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  useProducts    │ ◄─── Custom Hook
+│  Hook           │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ ProductList     │
+│ Screen          │
+└────────┬────────┘
+         │
+         ├──────────────┐
+         │              │
+         ▼              ▼
+┌─────────────┐  ┌──────────────┐
+│ ProductCard │  │ ProductDetail│
+│ Component   │  │ Screen       │
+└──────┬──────┘  └──────┬───────┘
+       │                │
+       │    Add to Cart │
+       └────────┬───────┘
+                │
+                ▼
+       ┌────────────────┐
+       │  CartContext   │ ◄─── Global State
+       │  (useCart)     │
+       └────────┬───────┘
+                │
+                ├──────────────┐
+                │              │
+                ▼              ▼
+       ┌────────────┐  ┌──────────────┐
+       │ CartScreen │  │ AsyncStorage │
+       └────────────┘  └──────────────┘
+                       (Persistence)
+
+
+═══════════════════════════════════════════════════════════════
+COMPONENT HIERARCHY
+═══════════════════════════════════════════════════════════════
+
+App
+└── CartProvider
+    └── NavigationContainer
+        └── BottomTabNavigator
+            ├── HomeTab
+            │   └── ProductStack
+            │       ├── ProductListScreen
+            │       │   ├── SearchBar
+            │       │   └── FlatList
+            │       │       └── ProductCard (multiple)
+            │       │           ├── Image
+            │       │           ├── Title
+            │       │           ├── Price
+            │       │           ├── Rating
+            │       │           └── AddButton
+            │       │
+            │       └── ProductDetailScreen
+            │           ├── Image
+            │           ├── ProductInfo
+            │           ├── Description
+            │           └── AddToCartButton
+            │
+            └── CartTab
+                └── CartScreen
+                    ├── CartItemList
+                    │   └── CartItem (multiple)
+                    │       ├── Image
+                    │       ├── Details
+                    │       ├── QuantityControls
+                    │       └── RemoveButton
+                    │
+                    ├── PriceSummary
+                    │   ├── Subtotal
+                    │   ├── Tax
+                    │   ├── Shipping
+                    │   └── Total
+                    │
+                    └── CheckoutButton
+
+
+═══════════════════════════════════════════════════════════════
+STATE MANAGEMENT
+═══════════════════════════════════════════════════════════════
+
+CartContext State:
+├── cartItems: Array
+│   └── { id, title, price, image, quantity, ... }
+│
+└── Methods:
+    ├── addToCart(product)
+    ├── removeFromCart(productId)
+    ├── updateQuantity(productId, quantity)
+    ├── clearCart()
+    ├── getCartTotal()
+    ├── getCartItemCount()
+    └── isInCart(productId)
+
+Local State (Screens):
+├── ProductListScreen
+│   ├── products (from useProducts)
+│   ├── loading
+│   ├── error
+│   └── searchQuery
+│
+├── ProductDetailScreen
+│   ├── product (from useProductDetail)
+│   ├── loading
+│   └── error
+│
+└── CartScreen
+    └── (uses CartContext only)
+
+
+═══════════════════════════════════════════════════════════════
+NAVIGATION STRUCTURE
+═══════════════════════════════════════════════════════════════
+
+BottomTabs
+├── Home (ProductStack)
+│   ├── ProductList (initial)
+│   └── ProductDetail
+│
+└── Cart
+    └── CartScreen
+
+
+═══════════════════════════════════════════════════════════════
+KEY TECHNOLOGIES
+═══════════════════════════════════════════════════════════════
+
+✓ React Native          - Mobile framework
+✓ Expo                  - Development platform
+✓ React Navigation      - Navigation
+✓ Context API           - State management
+✓ AsyncStorage          - Persistence
+✓ FakeStore API         - Product data
+✓ Expo Vector Icons     - Icons
+✓ FlatList              - Optimized lists
+✓ Custom Hooks          - Business logic
+
+
+═══════════════════════════════════════════════════════════════
+FILE SIZES (Approximate)
+═══════════════════════════════════════════════════════════════
+
+App.js                      ~100 lines
+CartContext.js              ~100 lines
+useProducts.js              ~90 lines
+ProductCard.js              ~140 lines
+CartItem.js                 ~150 lines
+PriceSummary.js             ~80 lines
+EmptyState.js               ~40 lines
+ProductListScreen.js        ~170 lines
+ProductDetailScreen.js      ~200 lines
+CartScreen.js               ~150 lines
+
+Total:                      ~1,500+ lines
